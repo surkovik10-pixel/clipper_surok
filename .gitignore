@@ -1,0 +1,24 @@
+# Временные файлы
+parts/
+fragments/
+paused.json
+settings.json
+notes.json
+app.log
+*.part
+*.tmp.mp4
+
+# Скачанные зависимости
+runtime/
+ffmpeg/
+venv/
+__pycache__/
+*.pyc
+
+# Секреты — никогда не коммитить
+client_secret.json
+token.json
+.env
+
+# Архивы
+*.zip

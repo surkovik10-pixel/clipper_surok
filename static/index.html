@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>clipper_surok</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23a0622d'/%3E%3Cpath d='M12 9l12 7-12 7z' fill='white'/%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+<style>
+:root{--bg:#1e1f22;--panel:#292b2f;--line:#3c3f45;--tx:#e9e7e4;--dim:#9b9da3;--sel:#a0622d;--acc:#e0a46b;--head:#ffe0b0;--err:#ff6b5e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select,button{font:inherit;color:var(--tx);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+input[type=text]{flex:1;min-width:0}button{cursor:pointer}button:hover{border-color:var(--acc)}
+button.main{background:var(--sel);border-color:var(--sel);color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+video{width:100%;max-height:60vh;background:#000;border-radius:6px}
+.t{font:14px ui-monospace,Consolas,monospace}input.t{width:110px;text-align:center}
+#track{position:relative;height:44px;background:var(--panel);border:1px solid var(--line);border-radius:6px;cursor:pointer;touch-action:none;user-select:none}
+#sel{position:absolute;top:0;bottom:0;background:#a0622d66;border-inline:0}
+#head{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--head);pointer-events:none}
+.h{position:absolute;top:0;bottom:0;width:10px;margin-left:-5px;background:var(--sel);cursor:ew-resize;border-radius:3px}
+.item{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.item input{flex:1}.dim{color:var(--dim)}a{color:var(--acc)}
+#tip{position:absolute;bottom:calc(100% + 8px);pointer-events:none;background:#000;border:1px solid var(--line);border-radius:6px;overflow:hidden;text-align:center;z-index:5}
+#tt{padding:2px 6px}header{display:flex;align-items:center;gap:14px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.rings{display:flex;gap:8px}.rings i{width:13px;height:13px;border:2px solid #f4f1ee;border-radius:50%;opacity:.85;will-change:transform}
+header input[type=text]{max-width:780px}.ico{display:inline-flex;padding:7px 9px}
+.frags{display:grid;grid-template-columns:max-content 34px 1fr;gap:8px 10px;align-items:center}.fr{display:contents}#prelist,#postlist{display:flex;flex-wrap:wrap;gap:4px}
+.plus{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0}.chip{display:inline-flex;gap:4px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:2px 4px 2px 10px}
+.chip button{border:0;padding:0 6px;background:none}.sc{display:inline-flex;gap:6px;align-items:center}.sc.end svg{transform:scaleX(-1)}
+.job{flex-wrap:wrap}.job b{flex:1;min-width:180px}.pct{width:44px;text-align:right}
+.bar{width:160px;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--sel),var(--acc));border-radius:4px}
+[data-state=error] .bar i,[data-state=canceled] .bar i{background:var(--err)}
+.seg{margin-left:auto;display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:none;color:var(--dim);padding:6px 10px}.seg button.on{background:var(--sel);color:#fff}
+.ghost{background:none;border-color:transparent;color:var(--dim);padding:4px 8px;display:inline-flex;align-items:center;gap:6px}
+#more svg{transition:transform .2s}#more.open svg{transform:rotate(180deg)}
+#keys{display:grid;gap:10px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px}#keys[hidden]{display:none}
+#keys>div{display:flex;gap:6px;align-items:center}#keys span{margin-left:8px;color:var(--dim)}
+kbd{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:26px;padding:0 8px;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;background:var(--bg);color:var(--tx);font:600 12px ui-monospace,Consolas,monospace}kbd.w{min-width:64px}
+#notes{display:grid;gap:6px;margin-top:6px}.nh{display:flex;align-items:center;gap:10px}
+.note{border-bottom:1px solid var(--line)}.nt{display:flex;align-items:center;gap:8px;padding:8px 4px;cursor:pointer}
+.nt span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.note.open .nt span{font-weight:600}
+.nx{border:0;background:none;color:var(--dim);padding:0 8px;visibility:hidden}.nt:hover .nx,.note.open .nx{visibility:visible}
+.note textarea{width:100%;margin:4px 0 10px;background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit;resize:vertical}
+#splash{position:fixed;inset:0;z-index:100;pointer-events:none}#splash .bg{position:absolute;inset:0;background:var(--bg)}
+#splash .srs{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:22px}
+#splash .sr{width:26px;height:26px;border:4px solid #f4f1ee;border-radius:50%;transform-origin:0 0;animation:pop .7s ease both}#splash .sr:nth-child(2){animation-delay:.12s}#splash .sr:nth-child(3){animation-delay:.24s}@keyframes pop{from{opacity:0}}
+body:not(.rings-on) .rings i{visibility:hidden}
+header>:not(.rings),main{transition:opacity .9s cubic-bezier(.22,1,.36,1),transform .9s cubic-bezier(.22,1,.36,1)}main{transition-delay:.12s}
+body:not(.ready) header>:not(.rings),body:not(.ready) main{opacity:0;transform:translateY(8px)}
+kbd{gap:5px}.nb{display:inline-flex;align-items:center;gap:6px}
+</style></head><body><div id="splash"><div class="bg"></div><div class="srs"><i class="sr"></i><i class="sr"></i><i class="sr"></i></div></div><header><div class="rings" aria-hidden="true"><i></i><i></i><i></i></div><input id="url" type="text" data-ph="url" placeholder="Ссылка на стрим или запись (Twitch, YouTube, Kick…)"><button id="go" class="main" data-i="open">Открыть</button><div class="seg" id="lang"><button data-l="ru">RU</button><button data-l="en">EN</button></div><button id="folder" class="ico" data-tt="folder" title="Открыть папку с клипами"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></button></header><main>
+<div id="msg" class="dim"></div>
+<video id="v" controls playsinline></video>
+<div id="track"><div id="tip" hidden><div id="tim"></div><div id="tt" class="t"></div></div><div id="sel"></div><div class="h" id="ha" data-h="a"></div><div class="h" id="hb" data-h="b"></div><div id="head"></div></div>
+<div class="row">
+  <span class="t" id="cur">0:00:00.0 / 0:00:00.0</span><span style="flex:1"></span>
+  <button id="seta" class="sc" data-tt="setstart" title="Поставить начало здесь (клавиша 1)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></svg><span data-i="start">Начало</span></button> <input class="t" id="a">
+  <button id="setb" class="sc end" data-tt="setend" title="Поставить конец здесь (клавиша 0)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></svg><span data-i="end">Конец</span></button> <input class="t" id="b"> <span class="dim t" id="len"></span>
+  <button id="add" data-i="add">Добавить в список</button>
+</div>
+<div class="row"><button id="more" class="ghost"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg><span data-i="more">Подробнее</span></button></div>
+<div id="keys" hidden>
+  <div><kbd class="w"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v5h16V9"/></svg></kbd><span data-i="k_pause">пауза</span></div>
+  <div><kbd><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></kbd><kbd><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></kbd><span data-i="k_seek">перемотка на 1 сек</span></div>
+  <div><kbd><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 4 12h4.5v7h7v-7H20z"/></svg>Shift</kbd>+<kbd><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></kbd><kbd><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></kbd><span data-i="k_seek10">перемотка на 10 сек</span></div>
+  <div><kbd>1</kbd><kbd>0</kbd><span data-i="k_mark">начало и конец</span></div>
+</div>
+<div id="list"></div>
+<div class="frags">
+  <div class="fr"><span class="dim" data-i="pre">В начало ролика (заставка, реклама)</span><button id="addpre" class="plus" data-tt="addpre" title="Добавить видео в начало"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><span id="prelist"></span></div>
+  <div class="fr"><span class="dim" data-i="post">В конец ролика</span><button id="addpost" class="plus" data-tt="addpost" title="Добавить видео в конец"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><span id="postlist"></span></div>
+  <input type="file" id="fpick" accept="video/*,.mkv,.mov,.mp4,.webm,.ts" multiple hidden>
+</div>
+<div class="row">
+  <label><input type="checkbox" id="precise"> <span data-i="precise">Точный рез (медленнее, с перекодированием)</span></label>
+  <select id="privacy"><option>private</option><option>unlisted</option><option>public</option></select>
+  <span style="flex:1"></span>
+  <button id="cut" data-i="cut">Вырезать</button><button id="cutyt" class="main" data-i="cutyt">Вырезать и залить на YouTube</button>
+</div>
+<div id="jobs"></div>
+<div id="notes"><div class="nh"><b class="nb"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg><span data-i="notes">Заметки</span></b><button id="newnote" class="plus" data-tt="newnote" title="Новая заметка"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button></div><div id="nlist"></div></div>
+</main><script>
+(function(){  // заставка: кольца плавно подпрыгивают по очереди, затем идут по дуге вправо и против часовой стрелки на своё место
+ const sp=document.getElementById('splash'),B=document.body,done=()=>{B.classList.add('ready','rings-on');sp.remove()};
+ setTimeout(done,8000);
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return done();
+ const bez=(a,b,c,d,t)=>{const u=1-t;return u*u*u*a+3*u*u*t*b+3*u*t*t*c+t*t*t*d},sm=t=>t*t*(3-2*t);
+ const sr=[...sp.querySelectorAll('.sr')],real=[...document.querySelectorAll('.rings i')];
+ const hop=sr.map((el,i)=>el.animate([
+  {transform:'translateY(0)',easing:'cubic-bezier(.37,0,.63,1)'},
+  {transform:'translateY(-26px)',offset:.5,easing:'cubic-bezier(.37,0,.63,1)'},
+  {transform:'translateY(0)'}],{duration:800,delay:450+i*170}));
+ hop[2].finished.then(()=>new Promise(r=>setTimeout(r,100))).then(()=>{
+  setTimeout(()=>B.classList.add('ready'),300);
+  sp.querySelector('.bg').animate([{opacity:1},{opacity:0}],{duration:1500,fill:'forwards',easing:'ease-in-out'});
+  const H=innerHeight,A=Math.min(innerWidth*.3,380);  // дуга: сначала вправо, затем вверх и влево (против часовой)
+  return Promise.all(sr.map((el,i)=>{const a=el.getBoundingClientRect(),b=real[2-i].getBoundingClientRect(),r=b.width/a.width,k=[];
+   for(let n=0;n<=120;n++){const t=n/120;
+    k.push({transform:`translate(${(bez(a.left,a.left+A,b.left+A*.85,b.left,t)-a.left).toFixed(2)}px,${(bez(a.top,a.top-H*.1,b.top+H*.06,b.top,t)-a.top).toFixed(2)}px) scale(${(1-(1-r)*sm(t)).toFixed(4)})`,opacity:1-.15*sm(t)})}
+   return el.animate(k,{duration:1500,delay:(2-i)*220,easing:'cubic-bezier(.4,0,.15,1)',fill:'forwards'}).finished}))}).then(done,done)})();
+const $=s=>document.querySelector(s),v=$('#v');let sid,dur=0,A=0,B=0,clips=[],hls,title='',sb=null,warm={};
+const fmt=t=>{t=Math.max(0,t);return`${t/3600|0}:${String(t%3600/60|0).padStart(2,'0')}:${(t%60).toFixed(1).padStart(4,'0')}`};
+const parse=s=>s.split(':').reverse().reduce((a,x,i)=>a+(parseFloat(x)||0)*60**i,0);
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+function marks(){const p=t=>t/dur*100+'%';$('#sel').style.left=p(A);$('#sel').style.width=(B-A)/dur*100+'%';
+ $('#ha').style.left=p(A);$('#hb').style.left=p(B);$('#a').value=fmt(A);$('#b').value=fmt(B);$('#len').textContent=T('len')+' '+fmt(B-A)}
+function setA(t){A=Math.max(0,t);if(B<=A)B=Math.min(dur,A+30);marks()}
+function setB(t){B=Math.min(dur,t);if(A>=B)A=Math.max(0,B-30);marks()}
+$('#go').onclick=async()=>{$('#msg').textContent=T('getting');
+ const r=await post('/api/info',{url:$('#url').value}),d=await r.json();
+ if(d.error){$('#msg').textContent=T('err')+d.error;return}
+ $('#msg').textContent=d.title;sid=d.id;title=d.title;sb=d.sb;warm={};dur=d.duration||0;if(hls)hls.destroy();
+ if(d.hls&&window.Hls&&Hls.isSupported()){hls=new Hls({maxBufferLength:20,backBufferLength:30,fragLoadingMaxRetry:8,fragLoadingRetryDelay:400,manifestLoadingMaxRetry:6,levelLoadingMaxRetry:6});hls.on(Hls.Events.ERROR,(_,e)=>{if(e.fatal){if(e.type==Hls.ErrorTypes.MEDIA_ERROR)hls.recoverMediaError();else if(e.type==Hls.ErrorTypes.NETWORK_ERROR)hls.startLoad()}});hls.loadSource(d.src);hls.attachMedia(v)}else v.src=d.src;
+ A=0;B=Math.min(30,dur);clips=[];render()};
+v.ondurationchange=()=>{if(isFinite(v.duration)){dur=v.duration;if(!B)B=Math.min(30,dur);marks()}};
+(function loop(){if(dur){$('#head').style.left=v.currentTime/dur*100+'%';$('#cur').textContent=fmt(v.currentTime)+' / '+fmt(dur)}requestAnimationFrame(loop)})();
+const tr=$('#track');let drag;
+const tAt=e=>{const r=tr.getBoundingClientRect();return Math.min(dur,Math.max(0,(e.clientX-r.left)/r.width*dur))};
+function mv(e){const t=tAt(e);if(drag=='a')setA(Math.min(t,B-.1));else if(drag=='b')setB(Math.max(t,A+.1));v.currentTime=t}
+tr.onpointerdown=e=>{if(!dur)return;tr.setPointerCapture(e.pointerId);drag=e.target.dataset.h||'seek';mv(e)};
+function tip(e){if(!dur)return;const t=tAt(e),r=tr.getBoundingClientRect(),T=$('#tip');let w=72;T.hidden=false;$('#tt').textContent=fmt(t);
+ if(sb){w=Math.max(sb.w,72);const per=sb.cols*sb.rows,i=Math.min(Math.floor(t*sb.fps),per*sb.n-1),s=i/per|0,k=i%per;
+  if(sb.frags[s+1]&&!warm[s+1]){warm[s+1]=new Image();warm[s+1].src=sb.frags[s+1]}
+  $('#tim').style.cssText=`width:${sb.w}px;height:${sb.h}px;margin:auto;background:url(${sb.frags[s]}) -${k%sb.cols*sb.w}px -${(k/sb.cols|0)*sb.h}px no-repeat`}
+ T.style.width=w+'px';T.style.left=Math.min(Math.max(e.clientX-r.left-w/2,0),r.width-w)+'px'}
+tr.onpointermove=e=>{tip(e);drag&&mv(e)};tr.onpointerleave=()=>$('#tip').hidden=true;tr.onpointerup=()=>drag=null;
+$('#seta').onclick=()=>setA(v.currentTime);$('#setb').onclick=()=>setB(v.currentTime);
+$('#a').onchange=e=>setA(parse(e.target.value));$('#b').onchange=e=>setB(parse(e.target.value));
+onkeydown=e=>{if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;const k=e.key.toLowerCase(),s=e.shiftKey?10:1;
+ if(k==' '){e.preventDefault();v.paused?v.play():v.pause()}else if(['Digit1','Numpad1','KeyI'].includes(e.code))setA(v.currentTime);else if(['Digit0','Numpad0','KeyO'].includes(e.code))setB(v.currentTime);
+ else if(k=='arrowleft')v.currentTime-=s;else if(k=='arrowright')v.currentTime+=s};
+const cur=()=>({a:A,b:B,title:`${title} ${fmt(A).slice(0,-2)}`});
+$('#add').onclick=()=>{if(dur){clips.push(cur());render()}};
+function render(){marks&&dur&&marks();$('#list').innerHTML=clips.map((c,i)=>`<div class="item"><span class="t dim">${fmt(c.a)} – ${fmt(c.b)}</span><input value="${c.title.replace(/"/g,'&quot;')}" onchange="clips[${i}].title=this.value"><button onclick="clips.splice(${i},1);render()">${T('rm')}</button></div>`).join('')}
+async function send(upload){if(!sid)return;await post('/api/clips',{sid,clips:clips.length?clips:[cur()],upload,privacy:$('#privacy').value,precise:$('#precise').checked});clips=[];render()}
+$('#cut').onclick=()=>send(false);$('#cutyt').onclick=()=>send(true);
+function etaTxt(x){const s=x.eta;if(s==null||!['download','upload'].includes(x.state)||x.status.startsWith('Обрыв'))return'';
+ const[u,m,h]=T('units');return' · '+T('left')+' ~'+(s<60?Math.max(5,Math.round(s/5)*5)+' '+u:s<3600?Math.ceil(s/60)+' '+m:(s/3600|0)+' '+h+' '+Math.ceil(s%3600/60)+' '+m)}
+function showJobs(j){const box=$('#jobs');
+ [...box.children].forEach(c=>{if(!j.some(x=>x.id==c.dataset.id))c.remove()});
+ j.forEach(x=>{let e=box.querySelector(`[data-id="${x.id}"]`);
+  if(!e){e=document.createElement('div');e.className='item job';e.dataset.id=x.id;
+   e.innerHTML='<b></b><div class="bar"><i></i></div><span class="t pct"></span><span class="dim"></span><span></span><button></button><button></button>';
+   const c=e.children;c[0].textContent=x.title;
+   c[5].onclick=()=>post('/api/'+(e.dataset.state=='paused'?'resume/':'pause/')+x.id,{});
+   c[6].onclick=()=>post('/api/cancel/'+x.id,{});box.prepend(e)}
+  const c=e.children,q=x.state=='queued'||x.state=='paused',p=q?0:x.pct;e.dataset.state=x.state;e._t=p;if(e._v==null||p<e._v)e._v=p;
+  c[3].textContent=trs(x.status)+etaTxt(x);
+  c[4].innerHTML=x.link?`<a href="${x.link}" target="_blank">${x.link}</a>`:'';
+  c[5].hidden=!['queued','download','paused'].includes(x.state);c[5].textContent=T(x.state=='paused'?'resume':'pause');
+  c[6].textContent=['queued','download','upload'].includes(x.state)?T('cancel'):T('rm')})}
+setInterval(async()=>showJobs(await(await fetch('/api/jobs')).json()),500);
+(function ease(){document.querySelectorAll('.job').forEach(e=>{if(e._t==null)return;e._v+=(e._t-e._v)*.12;if(Math.abs(e._t-e._v)<.05)e._v=e._t;
+ const w=e.dataset.state=='queued'||e.dataset.state=='paused';e.children[1].firstChild.style.width=e._v+'%';e.children[2].textContent=w?'':Math.round(e._v)+'%'});requestAnimationFrame(ease)})();
+let fw;const fp=$('#fpick');
+$('#addpre').onclick=()=>{fw='pre';fp.click()};$('#addpost').onclick=()=>{fw='post';fp.click()};
+fp.onchange=async()=>{const w=fw,fl=[...fp.files];fp.value='';$('#'+w+'list').textContent=T('uploading');
+ for(const f of fl)await fetch(`/api/frags/${w}?name=${encodeURIComponent(f.name)}`,{method:'POST',body:f});loadFrags()};
+async function loadFrags(){const d=await(await fetch('/api/frags')).json();
+ for(const w of['pre','post'])$('#'+w+'list').replaceChildren(...d[w].map(x=>{const e=document.createElement('span'),b=document.createElement('button');
+  e.className='chip';e.textContent=x.name;b.textContent='×';b.title=T('rm');b.onclick=async()=>{await post(`/api/frags/${w}/${x.id}/delete`,{});loadFrags()};e.append(b);return e}))}
+loadFrags();
+(function(){  // кольца чуть-чуть отплывают от курсора и плавно возвращаются
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const rg=[...document.querySelectorAll('.rings i')].map(el=>({el,x:0,y:0})),R=46,M=5;let mx=-999,my=-999,raf=0;
+ function tick(){let busy=false;
+  for(const r of rg){const b=r.el.getBoundingClientRect(),dx=b.left+b.width/2-r.x-mx,dy=b.top+b.height/2-r.y-my,d=Math.hypot(dx,dy),k=d<R&&d>0?(1-d/R)*M/d:0;
+   r.x+=(dx*k-r.x)*.07;r.y+=(dy*k-r.y)*.07;if(Math.abs(dx*k-r.x)>.01||Math.abs(dy*k-r.y)>.01)busy=true;
+   r.el.style.transform=`translate(${r.x.toFixed(2)}px,${r.y.toFixed(2)}px)`}
+  raf=busy?requestAnimationFrame(tick):0}
+ const kick=()=>{if(!raf)raf=requestAnimationFrame(tick)};
+ addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;kick()});
+ document.documentElement.addEventListener('mouseleave',()=>{mx=my=-999;kick()});
+})();
+$('#url').onkeydown=e=>{if(e.key=='Enter')$('#go').click()};
+$('#folder').onclick=()=>post('/api/open',{});addEventListener('pagehide',()=>navigator.sendBeacon('/api/bye'));
+
+// ---------- язык ----------
+const I18N={ru:{url:'Ссылка на стрим или запись (Twitch, YouTube, Kick…)',open:'Открыть',folder:'Открыть папку с клипами',start:'Начало',end:'Конец',setstart:'Поставить начало здесь (клавиша 1)',setend:'Поставить конец здесь (клавиша 0)',len:'Длина',add:'Добавить в список',more:'Подробнее',k_pause:'пауза',k_seek:'перемотка на 1 сек',k_seek10:'перемотка на 10 сек',k_mark:'начало и конец',pre:'В начало ролика (заставка, реклама)',post:'В конец ролика',addpre:'Добавить видео в начало',addpost:'Добавить видео в конец',rm:'Убрать',uploading:'Загружаю…',precise:'Точный рез (медленнее, с перекодированием)',cut:'Вырезать',cutyt:'Вырезать и залить на YouTube',pause:'Пауза',resume:'Продолжить',cancel:'Отмена',getting:'Получаю ссылку на поток…',err:'Ошибка: ',left:'осталось',units:['с','мин','ч'],notes:'Заметки',newnote:'Новая заметка',untitled:'Без заголовка',nph:'Первая строка — заголовок заметки…',ndel:'Удалить заметку',ndelq:'Удалить заметку?'},
+en:{url:'Stream or VOD link (Twitch, YouTube, Kick…)',open:'Open',folder:'Open clips folder',start:'Start',end:'End',setstart:'Set start here (key 1)',setend:'Set end here (key 0)',len:'Length',add:'Add to list',more:'Details',k_pause:'pause',k_seek:'seek 1 s',k_seek10:'seek 10 s',k_mark:'start and end',pre:'Before the clip (intro, ad)',post:'After the clip (outro)',addpre:'Add a video to the start',addpost:'Add a video to the end',rm:'Remove',uploading:'Uploading…',precise:'Frame-accurate cut (slower, re-encodes)',cut:'Cut',cutyt:'Cut and upload to YouTube',pause:'Pause',resume:'Resume',cancel:'Cancel',getting:'Getting the stream link…',err:'Error: ',left:'left',units:['s','min','h'],notes:'Notes',newnote:'New note',untitled:'Untitled',nph:'First line is the note title…',ndel:'Delete note',ndelq:'Delete this note?'}};
+let lang='ru';try{lang=localStorage.getItem('lang')||(navigator.language.startsWith('ru')?'ru':'en')}catch(e){}
+const T=k=>I18N[lang][k];
+const ST=[['Обрыв связи, повтор','Connection lost, retry'],['Ошибка:','Error:'],['Склеиваю с заставкой и концовкой','Joining intro and outro'],['Собираю файл…','Assembling file…'],['Загружаю на YouTube','Uploading to YouTube'],['Останавливаю…','Stopping…'],['Скачиваю','Downloading'],['В очереди','Queued'],['Готово','Done'],['Пауза','Paused'],['Отменено','Canceled'],['нет связи','no connection'],['в записи нет такого отрезка','this time range is not in the recording'],['не удалось прочитать видео','could not read video'],['ffmpeg не найден (запусти установщик ещё раз)','ffmpeg not found (run the installer again)'],['ffmpeg завершился с кодом','ffmpeg exited with code']];
+const trs=s=>lang=='en'?ST.reduce((a,[r,e])=>a.replace(r,e),s):s;  // статусы приходят с сервера по-русски
+function applyLang(){document.documentElement.lang=lang;
+ document.querySelectorAll('[data-i]').forEach(e=>e.textContent=T(e.dataset.i));
+ document.querySelectorAll('[data-ph]').forEach(e=>e.placeholder=T(e.dataset.ph));
+ document.querySelectorAll('[data-tt]').forEach(e=>e.title=T(e.dataset.tt));
+ document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.l==lang));
+ render();renderNotes();if(dur)marks();loadFrags()}
+document.querySelectorAll('#lang button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem('lang',lang)}catch(e){}applyLang()});
+$('#more').onclick=()=>{const k=$('#keys');k.hidden=!k.hidden;$('#more').classList.toggle('open',!k.hidden)};
+// ---------- заметки: заголовок = первая непустая строка ----------
+let notes=[],nopen=null,nsave,nfocus=false;
+fetch('/api/notes').then(r=>r.json()).then(d=>{notes=d;renderNotes()});
+const nTitle=n=>(n.text.split('\n').find(l=>l.trim())||'').trim();
+const saveNotes=()=>{clearTimeout(nsave);nsave=setTimeout(()=>post('/api/notes',notes),400)};
+function renderNotes(){const box=$('#nlist');
+ box.replaceChildren(...notes.map(n=>{const row=document.createElement('div'),h=document.createElement('div'),t=document.createElement('span'),x=document.createElement('button');
+  row.className='note'+(nopen==n.id?' open':'');h.className='nt';x.className='nx';x.textContent='×';x.title=T('ndel');
+  const upd=()=>{const s=nTitle(n);t.textContent=s||T('untitled');t.className=s?'':'dim'};upd();
+  h.append(t,x);row.append(h);
+  h.onclick=e=>{if(e.target===x)return;nopen=nopen==n.id?null:n.id;nfocus=true;renderNotes()};
+  x.onclick=()=>{if(!n.text.trim()||confirm(T('ndelq'))){notes=notes.filter(m=>m!==n);saveNotes();renderNotes()}};
+  if(nopen==n.id){const ta=document.createElement('textarea');ta.value=n.text;ta.rows=5;ta.placeholder=T('nph');ta.oninput=()=>{n.text=ta.value;upd();saveNotes()};row.append(ta)}
+  return row}));
+ const ta=box.querySelector('textarea');if(ta&&nfocus)ta.focus();nfocus=false}
+$('#newnote').onclick=()=>{const n={id:Date.now(),text:''};notes.unshift(n);nopen=n.id;nfocus=true;saveNotes();renderNotes()};
+applyLang();
+</script></body></html>
