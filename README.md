@@ -1,31 +1,69 @@
-# clipper_surok
+<div align="center">
+  <h1>clipper_surok</h1>
+  <p>A universal tool for editing videos from streams or recordings of Twitch/YouTube and other platforms without any loss.</p>
 
-Вставляешь ссылку → смотришь стрим в плеере (без скачивания) → отмечаешь начало/конец → качаются **только** выбранные куски → при желании сразу заливаются на YouTube.
+  ![License](https://img.shields.io/badge/license-MIT-blue?style=for-the-badge)
+  ![Python](https://img.shields.io/badge/Python-3.12-green?style=for-the-badge&logo=python)
+  ![Platform](https://img.shields.io/badge/Windows-10%2F11-0078D6?style=for-the-badge&logo=windows)
+</div>
 
-## Установка (Windows 10/11, Python не нужен)
-1. **Перед распаковкой** кликни по zip правой кнопкой → Свойства → внизу галка **Разблокировать** → ОК. Так Windows не покажет предупреждений: она ругается на любые файлы из интернета без цифровой подписи издателя.
-2. Распакуй архив и дважды кликни **Setup.bat**. Откроется окно установки с полосой прогресса (если всё же появится синее окно SmartScreen: «Подробнее» → «Выполнить в любом случае»).
-3. Подожди 1–3 минуты: скачаются Python и библиотеки (ffmpeg приходит вместе с ними). На рабочем столе и в меню «Пуск» появится ярлык **«clipper_surok»**.
-4. Дальше открывай ярлык. Закрыл окно — программа сама выключается (если что-то качается, доделает и выключится).
+---
 
-Папку из архива после установки можно удалить: программа живёт в `%LOCALAPPDATA%\clipper_surok`.
-**Обновление:** запусти Setup.bat из новой версии ещё раз. **Удаление:** удали эту папку и ярлыки.
-Готовые клипы — в `Видео\clipper_surok` (кнопка «Папка с клипами»). Ошибки пишутся в `app.log`.
+## ✨ Features
 
-## Обрывы связи
-Сегменты качаются параллельно, каждый с повторами; при обрыве программа ждёт и продолжает с того места, где остановилась.
-**Пауза** запоминает вырезку (переживает закрытие программы), **Продолжить** запускает её снова, уже скачанные куски не качаются повторно. **Отмена** удаляет всё недокачанное.
+- 🔗 Paste a link → watch the stream in the player **without downloading it**
+- ✂️ Mark start/end → download **only selected fragments**
+- 🔒 Lossless cutting by keyframes (no re-encoding by default)
+- ⚡ Parallel HLS segment downloads with retries on connection drops
+- ⏸️ Pause and resume — already downloaded segments are not fetched again
+- 🎬 Intro, ads and outro — concatenated automatically
+- 📤 Optional upload of the finished clip to YouTube
+- 🌐 Works with Twitch, YouTube and other platforms supported by yt-dlp
+- 🖥️ One-click install: **Python not required**
 
-## YouTube (у каждого человека свой ключ)
-1. console.cloud.google.com → новый проект → включить **YouTube Data API v3**.
-2. Credentials → OAuth client ID → **Desktop app** → скачать JSON → положить в `%LOCALAPPDATA%\clipper_surok` как `client_secret.json`.
-3. OAuth consent screen: добавить свой аккаунт в Test users.
-4. Первая загрузка откроет браузер для входа.
+## 📸 Screenshot
 
-Квота API: 10 000 единиц в день на проект, одна загрузка — 1 600 (≈6 видео в сутки). Пока проект не прошёл аудит Google, видео через API выходят приватными.
+![clipper_surok UI](docs/screenshot.png)
 
-## Заставка, реклама, концовка
-Кнопки **+** под списком вырезок: «в начало» и «в конец». Можно добавить несколько видео — они склеятся по порядку: всё из «начала», затем вырезка, затем всё из «конца». Список запоминается и применяется ко всем новым вырезкам. Заставки автоматически приводятся к размеру и частоте кадров вырезки. Склейка перекодирует ролик, поэтому занимает больше времени (видно в строке прогресса); без заставок вырезка остаётся без перекодирования.
+## 🚀 Installation (Windows 10/11)
 
-## Про резку
-По умолчанию рез по ключевым кадрам (как в LosslessCut): быстро, без потери качества, начало может сдвинуться на 1–2 сек. «Точный рез» перекодирует кусок — точно по кадру, но дольше.
+1. Download the latest release from the [Releases](../../releases) page.
+2. **Before extracting** right-click the zip → Properties → check **Unblock** → OK.
+3. Extract the archive and double-click **Setup.bat**.
+4. Wait 1–3 minutes — Python and libraries will be installed.
+5. A **clipper_surok** shortcut appears on your desktop.
+
+You can delete the extracted folder after installation: the app lives in `%LOCALAPPDATA%\clipper_surok`.
+
+**Update:** run Setup.bat from the new version again.
+
+**Uninstall:** delete that folder and the shortcuts.
+
+## 🎬 Usage
+
+1. Paste a Twitch or YouTube VOD link.
+2. The player opens immediately — the stream is not downloaded in full.
+3. Mark start and end of the clip.
+4. Click "Download" — only the selected fragments are fetched.
+5. Finished clips are in `Videos\clipper_surok` (the "Clips folder" button).
+
+## 📤 YouTube (bring your own key)
+
+1. [console.cloud.google.com](https://console.cloud.google.com) → new project → enable **YouTube Data API v3**.
+2. Credentials → OAuth client ID → **Desktop app** → download JSON → place it in `%LOCALAPPDATA%\clipper_surok` as `client_secret.json`.
+3. OAuth consent screen: add your account to Test users.
+4. The first upload opens a browser for sign-in.
+
+> API quota: 10,000 units per day per project, one upload — 1,600 (≈6 videos/day). Until the project passes Google audit, videos uploaded via API are private.
+
+## ✂️ About cutting
+
+By default cutting is keyframe-based (like LosslessCut): fast, no quality loss, start may shift by 1–2 sec. "Precise cut" re-encodes the fragment — frame-accurate, but slower.
+
+## 🛠️ Run from source
+
+```bash
+git clone https://github.com/surkovik10-pixel/clipper_surok.git
+cd clipper_surok
+pip install -r requirements.txt
+python app.py
